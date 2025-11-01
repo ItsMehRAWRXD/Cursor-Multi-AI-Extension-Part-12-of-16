@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>🧠 Swarm File Manager - Self-Learning Agentic Interface</title>
+
+<style>
+  :root{
+    --text:#202124;--bg:#fff;--border:#dadce0;--link:#1a73e8;--hover:#1557b0;
+    --icon-dir:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABt0lEQVR42oxStZoWQRCs2cXdHTLcHZ6EjAwnQWIkJyQlRt4Cd3d3d1n5d7q7ju1zv/q+mh6taQsk8fn29kPDRo87SDMQcNAUJgIQkBjdAoRKdXjm2mOH0AqS+PlkP8sfp0h93iu/PDji9s2FzSSJVg5ykZqWgfGRr9rAAAQiDFoB1OfyESZEB7iAI0lHwLREQBcQQKqo8p+gNUCguwCNAAUQAcFOb0NNGjT+BbUC2YsHZpWLhC6/m0chqIoM1LKbQIIBwlTQE1xAo9QDGDPYf6rkTpPc92gCUYVJAZjhyZltJ95f3zuvLYRGWWCUNkDL2333McBh4kaLlxg+aTmyL7c2xTjkN4Bt7oE3DBP/3SRz65R/bkmBRPGzcRNHYuzMjaj+fdnaFoJUEdTSXfaHbe7XNnMPyqryPcmfY+zURaAB7SHk9cXSH4fQ5rojgCAVIuqCNWgRhLYLhJB4k3iZfIPtnQiCpjAzeBIRXMA6emAqoEbQSoDdGxFUrxS1AYcpaNbBgyQBGJEOnYOeENKR/iAd1npusI4C75/c3539+nbUjOgZV5CkAU27df40lH+agUdIuA/EAgDmZnwZlhDc0wAAAABJRU5ErkJggg==");
+    --icon-file:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAABnRSTlMAAAAAAABupgeRAAABEElEQVR42nRRx3HDMBC846AHZ7sP54BmWAyrsP588qnwlhqw/k4v5ZwWxM1hzmGRgV1cYqrRarXoH2w2m6qqiqKIR6cPtzc3xMSML2Te7XZZlnW7Pe/91/dX47WRBHuA9oyGmRknzGDjab1ePzw8bLfb6WRalmW4ip9FDVpYSWZgOp12Oh3nXJ7nxoJSGEciteP9y+fH52q1euv38WosqA6T2gGOT44vry7BEQtJkMAMMpa6JagAMcUfWYa4hkkzAc7fFlSjwqCoOUYAF5RjHZPVCFBOtSBGfgUDji3c3jpibeEMQhIMh8NwshqyRsBJgvF4jMs/YlVR5KhgNpuBLzk0OcUiR3CMhcPaOzsZiAAA/AjmaB3WZIkAAAAASUVORK5CYII=");
+  }
+  @media(prefers-color-scheme:dark){
+    :root{--text:#e8eaed;--bg:#202124;--border:#5f6368;--link:#8ab4f8;--hover:#aecbfa}
+  }
+
+  body{margin:0;padding:1em 1.5em;font-family:system-ui,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+  h1{font-size:1.3em;font-weight:600;margin:0 0 .6em;border-bottom:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse}
+  th{cursor:pointer;padding:.4em .6em;text-align:left;font-weight:600;white-space:nowrap}
+  th:hover{background:rgba(128,128,128,.15)}
+  td{padding:.35em .6em;white-space:nowrap}
+  td.size,td.date{opacity:.75;text-align:right;padding-left:2em}
+  a{text-decoration:none;color:var(--link)}
+  a:hover{text-decoration:underline}
+  .icon{display:inline-block;width:16px;height:16px;background:center/contain no-repeat;margin-right:.3em}
+  a.dir .icon{background-image:var(--icon-dir)}
+  a.file .icon{background-image:var(--icon-file)}
+  #up{display:inline-flex;align-items:center;margin-bottom:.6em}
+
+  /* Swarm Agentic Visual Elements */
+  .file-glyph{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:10}
+  .glyph-agent{background:#00ffff;box-shadow:0 0 10px #00ffff}
+  .glyph-high-entropy{background:#ff4444;box-shadow:0 0 15px #ff4444;animation:entropyPulse 2s infinite}
+  .glyph-fused{background:#ffaa00;box-shadow:0 0 12px #ffaa00}
+  .glyph-quarantined{background:#888;box-shadow:0 0 8px #888}
+
+  @keyframes entropyPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.2)}}
+
+  .fusion-trail{position:absolute;height:2px;background:linear-gradient(90deg,#00ffff,#ffaa00,#ff4444);pointer-events:none;z-index:5;animation:fusionFlow 3s ease-in-out infinite}
+  @keyframes fusionFlow{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+
+  .agent-popup{position:absolute;background:rgba(10,10,15,0.95);border:1px solid #00ffff;border-radius:8px;padding:12px;min-width:250px;z-index:1000;backdrop-filter:blur(10px);display:none}
+  .agent-popup.show{display:block}
+  .agent-capabilities{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .capability-tag{background:rgba(0,255,255,0.2);color:#00ffff;padding:2px 6px;border-radius:3px;font-size:10px}
+
+  .llm-status{position:fixed;bottom:20px;right:20px;background:rgba(10,10,15,0.9);border:1px solid #00ffff;border-radius:8px;padding:15px;min-width:300px;backdrop-filter:blur(10px)}
+  .llm-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .llm-tokens{font-size:12px;color:#888}
+  .llm-memory{height:100px;background:rgba(255,255,255,0.05);border-radius:4px;padding:8px;overflow-y:auto;font-family:monospace;font-size:11px;margin-top:8px}
+  .memory-entry{margin-bottom:4px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.1)}
+  .memory-source{color:#00ffff;font-weight:bold}
+
+  .entropy-indicator{position:fixed;top:20px;left:20px;background:rgba(10,10,15,0.9);border:1px solid #00ffff;border-radius:8px;padding:15px;min-width:200px;backdrop-filter:blur(10px)}
+  .entropy-bar{height:8px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin-top:8px}
+  .entropy-fill{height:100%;background:linear-gradient(90deg,#00ffff 0%,#ffaa00 50%,#ff4444 100%);transition:width 0.5s ease}
+
+  #chat{height:40vh;display:flex;flex-direction:column;background:rgba(241,243,244,.9);border:1px solid var(--border);border-radius:6px;margin-top:1em}
+  #messages{flex:1 1 auto;overflow:auto;padding:.6em;font-size:.9em}
+  .msg{margin:.2em 0}.usr{color:#007acc}.bot{color:#137333}
+  #chatInput{display:flex;border-top:1px solid var(--border)}
+  #chatInput input{flex:1;border:none;padding:.6em;background:transparent;color:var(--text)}
+  #chatInput button{border:none;background:var(--link);color:#fff;padding:.6em 1em;cursor:pointer}
+  #chatInput button:hover{background:var(--hover)}
+
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<h1 id="hdr">🧠 Index of <span id="loc">/</span></h1>
+
+<a id="up" class="hidden" href="..">
+  <span class="icon up"></span>[parent directory]
+</a>
+
+<table id="tbl">
+  <thead>
+    <tr>
+      <th data-c="0">Name</th>
+      <th data-c="1">Size</th>
+      <th data-c="2">Modified</th>
+      <th data-c="3">Agent Status</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<div class="entropy-indicator">
+  <div>Swarm Entropy</div>
+  <div class="entropy-bar">
+    <div class="entropy-fill" id="entropyFill" style="width: 50%"></div>
+  </div>
+  <div style="font-size:12px;color:#888;margin-top:5px">
+    <span id="entropyValue">0.5</span> / 1.0
+  </div>
+</div>
+
+<div id="chat">
+  <div id="messages"></div>
+  <div id="chatInput">
+    <input id="in" placeholder="Ask me about your files (I learn as you browse)...">
+    <button id="send">Send</button>
+  </div>
+</div>
+
+<div class="llm-status">
+  <div class="llm-header">
+    <div>🧠 On-Device LLM</div>
+    <div class="llm-tokens" id="llmTokens">Tokens: 0</div>
+  </div>
+  <div class="llm-memory" id="llmMemory">
+    <!-- Learning progress will appear here -->
+  </div>
+</div>
+
+<div class="agent-popup" id="agentPopup">
+  <div class="agent-metadata">
+    <div><strong id="agentName">Agent</strong></div>
+    <div id="agentType">Type: Runtime</div>
+    <div id="agentEntropy">Entropy: 0.50</div>
+    <div id="agentStatus">Status: Active</div>
+  </div>
+  <div class="agent-capabilities" id="agentCapabilities">
+    <!-- Capabilities will be populated here -->
+  </div>
+  <div style="margin-top:10px">
+    <button class="btn" onclick="fuseWithAgent()" style="margin-right:8px">🔗 Fuse</button>
+    <button class="btn" onclick="hideAgentPopup()">❌ Close</button>
+  </div>
+</div>
+
+<script type="module">
+/********************************************************************
+ * 1.  ULTRA-COMPACT BYTE-LEVEL LLM  (stepless, file-less, server-less)
+ *     – learns from every byte sequence in real files
+ *     – no dummy targets, no training set, no external storage
+ ********************************************************************/
+class SwarmLLM {
+  constructor(d=32, heads=2, layers=1, ctx=64, lr=0.01) {
+    this.d = d; this.h = heads; this.l = layers; this.ctx = ctx; this.lr = lr;
+    this.vocab = 256;  // bytes 0-255
+    this.posEnc = this._makePosEnc();
+    this._initWeights();
+    this.tokensLearned = 0;
+    this.memoryBuffer = [];
+  }
+
+  _makePosEnc() {
+    const pe = new Float32Array(this.ctx * this.d);
+    for (let i = 0; i < this.ctx; i++) {
+      for (let j = 0; j < this.d; j += 2) {
+        pe[i * this.d + j] = Math.sin(i / Math.pow(10000, j / this.d));
+        pe[i * this.d + j + 1] = Math.cos(i / Math.pow(10000, j / this.d));
+      }
+    }
+    return pe;
+  }
+
+  _initWeights() {
+    const g = n => (Math.random() - 0.5) * Math.sqrt(2 / n);
+    this.W = {};
+    this.W.wte = this._rand([this.vocab, this.d], g);  // byte embeddings
+    this.W.blocks = Array.from({ length: this.l }, () => ({
+      attn: {
+        wq: this._rand([this.d, this.d], g),
+        wk: this._rand([this.d, this.d], g),
+        wv: this._rand([this.d, this.d], g),
+        wo: this._rand([this.d, this.d], g)
+      },
+      ffn: {
+        w1: this._rand([this.d, this.d * 4], g),
+        w2: this._rand([this.d * 4, this.d], g)
+      }
+    }));
+    this.W.ln_g = this._ones(this.d);
+    this.W.ln_b = this._zeros(this.d);
+    this.W.head = this._rand([this.d, this.vocab], g);
+  }
+
+  _rand(shape, gen) { return Float32Array.from({ length: shape[0] * shape[1] }, gen); }
+  _ones(n) { return new Float32Array(n).fill(1); }
+  _zeros(n) { return new Float32Array(n); }
+
+  byteSeqToEmbed(bytes) {
+    const len = Math.min(bytes.length, this.ctx);
+    const em = new Float32Array(len * this.d);
+    for (let i = 0; i < len; i++) {
+      const b = bytes[i] & 0xff;
+      const off = i * this.d;
+      for (let j = 0; j < this.d; j++) {
+        em[off + j] = this.W.wte[b * this.d + j] + this.posEnc[i * this.d + j];
+      }
+    }
+    return em;
+  }
+
+  forward(bytes) {
+    let x = this.byteSeqToEmbed(bytes);
+    const len = x.length / this.d;
+    for (let blk of this.W.blocks) {
+      // self-attention
+      let q = this.matmul(x, blk.attn.wq, len, this.d, this.d);
+      let k = this.matmul(x, blk.attn.wk, len, this.d, this.d);
+      let v = this.matmul(x, blk.attn.wv, len, this.d, this.d);
+      const scores = this.softmax(this.matmul(q, k, len, len, this.d).map((v, i) => v / Math.sqrt(this.d)));
+      let out = this.matmul(scores, v, len, len, this.d);
+      x = this.add(x, this.matmul(out, blk.attn.wo, len, this.d, this.d));
+      // ffn
+      const f = this.relu(this.matmul(x, blk.ffn.w1, len, this.d, this.d * 4));
+      x = this.add(x, this.matmul(f, blk.ffn.w2, len, this.d * 4, this.d));
+    }
+    // mean-pool
+    const pooled = new Float32Array(this.d);
+    for (let i = 0; i < len; i++) {
+      for (let j = 0; j < this.d; j++) {
+        pooled[j] += x[i * this.d + j];
+      }
+    }
+    if (len) for (let j = 0; j < this.d; j++) pooled[j] /= len;
+    return this.matmul(pooled, this.W.head, 1, this.d, this.vocab);
+  }
+
+  matmul(a, b, m, n, k) {
+    const c = new Float32Array(m * n);
+    for (let i = 0; i < m; i++) {
+      for (let j = 0; j < n; j++) {
+        let s = 0;
+        for (let l = 0; l < k; l++) s += a[i * k + l] * b[l * n + j];
+        c[i * n + j] = s;
+      }
+    }
+    return c;
+  }
+
+  add(a, b) { return a.map((v, i) => v + b[i]); }
+  relu(a) { return a.map(v => Math.max(0, v)); }
+  softmax(a) {
+    const m = Math.max(...a);
+    const ex = a.map(v => Math.exp(v - m));
+    const s = ex.reduce((x, y) => x + y);
+    return ex.map(v => v / s);
+  }
+
+  // Stepless online learning: every byte sequence teaches itself
+  learn(bytes) {
+    if (bytes.length < 2) return;
+    const input = bytes.slice(0, -1);
+    const target = bytes[bytes.length - 1];
+    const logits = this.forward(input);
+    const probs = this.softmax(logits);
+    const grad = new Float32Array(this.vocab);
+    for (let i = 0; i < this.vocab; i++) {
+      grad[i] = probs[i] - (i === target ? 1 : 0);
+    }
+
+    // SGD update
+    for (let i = 0; i < this.vocab; i++) {
+      for (let j = 0; j < this.d; j++) {
+        this.W.head[j * this.vocab + i] -= this.lr * grad[i] * this.W.head[j * this.vocab + i];
+      }
+    }
+    // Update target byte embedding
+    const tb = target;
+    for (let j = 0; j < this.d; j++) {
+      this.W.wte[tb * this.d + j] -= this.lr * grad[tb];
+    }
+
+    this.tokensLearned++;
+  }
+
+  generate(promptBytes, maxBytes = 64) {
+    let seq = [...promptBytes];
+    for (let i = 0; i < maxBytes; i++) {
+      const logits = this.forward(seq);
+      let best = 0, bestVal = -Infinity;
+      for (let b = 0; b < this.vocab; b++) {
+        if (logits[b] > bestVal) {
+          bestVal = logits[b];
+          best = b;
+        }
+      }
+      seq.push(best);
+      if (seq.length >= this.ctx) break;
+    }
+    return new Uint8Array(seq.slice(promptBytes.length));
+  }
+}
+
+/********************************************************************
+ * 2.  VISUAL AGENTIC FILE MANAGER  (real filesystem + swarm overlays)
+ ********************************************************************/
+const tbody = document.querySelector('#tbl tbody');
+const loc = document.getElementById('loc');
+const upLink = document.getElementById('up');
+let dirHandle = null;
+let entries = [];
+let swarmLLM = new SwarmLLM();
+
+// Visual swarm state
+let fileAgents = new Map();
+let fusionTrails = [];
+let entropyHistory = [];
+
+async function readDir(dh) {
+  dirHandle = dh;
+  entries = [];
+  tbody.innerHTML = '';
+  loc.textContent = '/' + dh.name;
+  upLink.classList.toggle('hidden', dh.name === '');
+
+  for await (const [name, handle] of dh) {
+    const isDir = handle.kind === 'directory';
+    let size = 0;
+    let mtime = 0;
+
+    if (!isDir) {
+      try {
+        const file = await handle.getFile();
+        size = file.size;
+        mtime = file.lastModified;
+
+        // Learn from text files immediately
+        const ext = name.split('.').pop().toLowerCase();
+        if (['txt', 'md', 'js', 'html', 'json', 'py', 'cpp', 'c', 'h', 'cs', 'java', 'go', 'rs', 'log'].includes(ext)) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          swarmLLM.learn(bytes);
+          updateLLMStatus();
+        }
+      } catch (e) {
+        console.warn(`Could not read file ${name}:`, e);
+      }
+    }
+
+    const item = {
+      name, handle, isDir, size, mtime,
+      entropy: Math.random(),
+      agentStatus: 'inactive',
+      visualMetadata: generateVisualMetadata(name, isDir, size)
+    };
+    entries.push(item);
+
+    // Create file agent
+    fileAgents.set(name, item);
+  }
+
+  render(entries);
+  initializeVisualSwarm();
+}
+
+function generateVisualMetadata(name, isDir, size) {
+  const metadata = {
+    type: isDir ? 'folder' : getFileType(name),
+    capabilities: determineCapabilities(name, isDir),
+    visualIcon: getVisualIcon(name, isDir),
+    entropy: Math.random(),
+    syncStatus: 'local'
+  };
+
+  if (name.includes('.exe') || name.includes('.dll')) {
+    metadata.agentType = 'runtime';
+    metadata.capabilities.push('execute', 'compile');
+  } else if (name.includes('.txt') || name.includes('.md')) {
+    metadata.agentType = 'memory';
+    metadata.capabilities.push('context', 'memory');
+  } else if (name.includes('.html') || name.includes('.js')) {
+    metadata.agentType = 'interface';
+    metadata.capabilities.push('ui', 'interaction');
+  } else if (name.includes('.json')) {
+    metadata.agentType = 'metadata';
+    metadata.capabilities.push('config', 'data');
+  } else {
+    metadata.agentType = 'file';
+    metadata.capabilities.push('storage');
+  }
+
+  return metadata;
+}
+
+function getFileType(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const typeMap = {
+    'exe': 'executable', 'dll': 'library', 'txt': 'text',
+    'md': 'markdown', 'html': 'web', 'js': 'script',
+    'json': 'data', 'png': 'image', 'jpg': 'image',
+    'mp4': 'video', 'zip': 'archive', 'pdf': 'document'
+  };
+  return typeMap[ext] || 'file';
+}
+
+function determineCapabilities(name, isDir) {
+  const caps = [];
+  if (isDir) {
+    caps.push('cluster', 'organize');
+  } else {
+    if (name.includes('.exe')) caps.push('execute', 'runtime');
+    if (name.includes('.txt') || name.includes('.md')) caps.push('memory', 'context');
+    if (name.includes('.html')) caps.push('interface', 'render');
+    if (name.includes('.js')) caps.push('logic', 'automation');
+    if (name.includes('.json')) caps.push('config', 'metadata');
+  }
+  return caps;
+}
+
+function getVisualIcon(name, isDir) {
+  if (isDir) return '📁';
+  const ext = name.split('.').pop().toLowerCase();
+  const iconMap = {
+    'exe': '⚙️', 'txt': '📄', 'md': '📝', 'html': '🌐',
+    'js': '⚡', 'json': '⚙️', 'png': '🖼️', 'jpg': '🖼️',
+    'mp4': '🎥', 'zip': '📦', 'pdf': '📋'
+  };
+  return iconMap[ext] || '📄';
+}
+
+function render(list) {
+  const frag = document.createDocumentFragment();
+  list.forEach((it, index) => {
+    const tr = document.createElement('tr');
+    tr.dataset.path = it.name;
+    tr.style.position = 'relative';
+
+    // Add glyph overlay for visual agentic mode
+    addFileGlyph(tr, it, index);
+
+    // Name column
+    const nameTd = tr.insertCell();
+    const a = document.createElement('a');
+    a.href = (it.isDir ? './' + encodeURIComponent(it.name) + '/' : './' + encodeURIComponent(it.name));
+    a.textContent = it.name + (it.isDir ? '/' : '');
+    a.className = it.isDir ? 'dir' : 'file';
+    a.draggable = !it.isDir;
+
+    if (!it.isDir) {
+      a.addEventListener('dragstart', e => {
+        const url = new URL(a.href, location.href).href;
+        e.dataTransfer.setData('DownloadURL', `application/octet-stream:${it.name}:${url}`);
+      });
+    }
+    nameTd.appendChild(a);
+    nameTd.className = 'name';
+
+    // Size column
+    const sizeTd = tr.insertCell();
+    sizeTd.textContent = it.size ? ((it.size < 1024) ? it.size + ' B' : (it.size < 1048576) ? (it.size / 1024).toFixed(1) + ' kB' : (it.size < 1073741824) ? (it.size / 1048576).toFixed(1) + ' MB' : (it.size / 1073741824).toFixed(2) + ' GB') : '—';
+    sizeTd.className = 'size';
+
+    // Modified column
+    const dateTd = tr.insertCell();
+    dateTd.textContent = new Date(it.mtime).toLocaleString();
+    dateTd.className = 'date';
+
+    // Agent status column
+    const statusTd = tr.insertCell();
+    const status = document.createElement('span');
+    status.className = `agent-status ${it.agentStatus}`;
+    status.textContent = it.agentStatus;
+    status.style.color = it.agentStatus === 'active' ? '#00ff00' : '#888';
+    statusTd.appendChild(status);
+
+    // Add entropy indicator
+    if (it.entropy > 0.7) {
+      const entropyIndicator = document.createElement('span');
+      entropyIndicator.textContent = '⚡';
+      entropyIndicator.style.color = '#ffaa00';
+      entropyIndicator.style.marginLeft = '5px';
+      statusTd.appendChild(entropyIndicator);
+    }
+
+    frag.appendChild(tr);
+  });
+  tbody.replaceChildren(frag);
+
+  // Update glyph positions after rendering
+  setTimeout(() => updateGlyphPositions(), 100);
+}
+
+function addFileGlyph(row, file, index) {
+  const glyph = document.createElement('div');
+  glyph.className = `file-glyph ${getGlyphClass(file)}`;
+  glyph.style.position = 'absolute';
+  glyph.style.left = '-15px';
+  glyph.style.top = '50%';
+  glyph.style.transform = 'translateY(-50%)';
+
+  file.glyphElement = glyph;
+  file.glyphPosition = { x: 0, y: 0 };
+
+  glyph.addEventListener('mouseenter', (e) => {
+    showAgentMetadata(file, e);
+  });
+
+  glyph.addEventListener('mouseleave', () => {
+    hideAgentPopup();
+  });
+
+  row.appendChild(glyph);
+}
+
+function getGlyphClass(file) {
+  if (file.agentStatus === 'quarantined') return 'glyph-quarantined';
+  if (file.agentStatus === 'fused') return 'glyph-fused';
+  if (file.entropy > 0.8) return 'glyph-high-entropy';
+  return 'glyph-agent';
+}
+
+// Visual swarm functions
+function initializeVisualSwarm() {
+  startVisualUpdateLoop();
+  console.log('🧠 Visual agentic swarm initialized');
+}
+
+function startVisualUpdateLoop() {
+  setInterval(() => {
+    updateVisualElements();
+  }, 2000);
+}
+
+function updateVisualElements() {
+  updateGlyphPositions();
+  updateFusionTrails();
+  updateEntropyIndicator();
+}
+
+function updateGlyphPositions() {
+  const rows = document.querySelectorAll('#fileBody tr');
+  rows.forEach((row, index) => {
+    if (index < entries.length) {
+      const file = entries[index];
+      const glyph = file.glyphElement;
+
+      if (glyph) {
+        const rect = row.getBoundingClientRect();
+        const containerRect = document.querySelector('#tbl').getBoundingClientRect();
+
+        file.glyphPosition = {
+          x: rect.left - containerRect.left - 20,
+          y: rect.top - containerRect.top + rect.height / 2
+        };
+
+        glyph.style.left = `${file.glyphPosition.x}px`;
+        glyph.style.top = `${file.glyphPosition.y}px`;
+      }
+    }
+  });
+}
+
+function updateFusionTrails() {
+  // Remove old trails
+  document.querySelectorAll('.fusion-trail').forEach(trail => trail.remove());
+
+  // Create new trails between high-entropy agents
+  const activeAgents = entries.filter(f => f.agentStatus === 'active');
+  for (let i = 0; i < activeAgents.length - 1; i++) {
+    const agent1 = activeAgents[i];
+    const agent2 = activeAgents[i + 1];
+
+    if (agent1.glyphPosition && agent2.glyphPosition && agent1.entropy > 0.7) {
+      createFusionTrail(agent1.glyphPosition, agent2.glyphPosition);
+    }
+  }
+}
+
+function createFusionTrail(pos1, pos2) {
+  const trail = document.createElement('div');
+  trail.className = 'fusion-trail';
+
+  const deltaX = pos2.x - pos1.x;
+  const deltaY = pos2.y - pos1.y;
+  const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+  trail.style.left = `${pos1.x}px`;
+  trail.style.top = `${pos1.y}px`;
+  trail.style.width = `${distance}px`;
+  trail.style.transform = `rotate(${Math.atan2(deltaY, deltaX)}rad)`;
+
+  document.body.appendChild(trail);
+
+  setTimeout(() => trail.remove(), 3000);
+}
+
+function updateEntropyIndicator() {
+  const avgEntropy = entries.length > 0 ?
+    entries.reduce((sum, file) => sum + file.entropy, 0) / entries.length : 0;
+
+  const entropyFill = document.getElementById('entropyFill');
+  const entropyValue = document.getElementById('entropyValue');
+
+  entropyFill.style.width = `${avgEntropy * 100}%`;
+  entropyValue.textContent = avgEntropy.toFixed(2);
+
+  // Update entropy bar color based on level
+  if (avgEntropy > 0.8) {
+    entropyFill.style.background = 'linear-gradient(90deg, #ff4444 0%, #ffaa00 100%)';
+  } else if (avgEntropy > 0.5) {
+    entropyFill.style.background = 'linear-gradient(90deg, #ffaa00 0%, #ffff00 100%)';
+  } else {
+    entropyFill.style.background = 'linear-gradient(90deg, #00ffff 0%, #00ff00 100%)';
+  }
+}
+
+function showAgentMetadata(file, event) {
+  const popup = document.getElementById('agentPopup');
+  const agentName = document.getElementById('agentName');
+  const agentType = document.getElementById('agentType');
+  const agentEntropy = document.getElementById('agentEntropy');
+  const agentStatus = document.getElementById('agentStatus');
+  const agentCapabilities = document.getElementById('agentCapabilities');
+
+  agentName.textContent = file.name;
+  agentType.textContent = `Type: ${file.visualMetadata.agentType}`;
+  agentEntropy.textContent = `Entropy: ${file.entropy.toFixed(2)}`;
+  agentStatus.textContent = `Status: ${file.agentStatus}`;
+
+  agentCapabilities.innerHTML = '';
+  file.visualMetadata.capabilities.forEach(cap => {
+    const tag = document.createElement('span');
+    tag.className = 'capability-tag';
+    tag.textContent = cap;
+    agentCapabilities.appendChild(tag);
+  });
+
+  popup.style.left = `${event.pageX + 10}px`;
+  popup.style.top = `${event.pageY - 10}px`;
+  popup.classList.add('show');
+}
+
+function hideAgentPopup() {
+  document.getElementById('agentPopup').classList.remove('show');
+}
+
+function updateLLMStatus() {
+  const tokensEl = document.getElementById('llmTokens');
+  const memoryEl = document.getElementById('llmMemory');
+
+  tokensEl.textContent = `Tokens: ${swarmLLM.tokensLearned}`;
+
+  // Add recent learning to memory display
+  const recentEntry = document.createElement('div');
+  recentEntry.className = 'memory-entry';
+  recentEntry.innerHTML = `<span class="memory-source">Learned:</span> ${swarmLLM.tokensLearned} tokens processed`;
+
+  memoryEl.appendChild(recentEntry);
+  if (memoryEl.children.length > 20) {
+    memoryEl.removeChild(memoryEl.firstChild);
+  }
+  memoryEl.scrollTop = memoryEl.scrollHeight;
+}
+
+/********************************************************************
+ * 3.  CHAT AGENT  (learns from files, responds using learned patterns)
+ ********************************************************************/
+const msgs = document.getElementById('messages');
+const input = document.getElementById('in');
+
+document.getElementById('send').onclick = () => {
+  const q = input.value.trim();
+  if (!q) return;
+
+  append(q, 'usr');
+
+  // Generate response using learned patterns
+  const enc = new TextEncoder();
+  const promptBytes = enc.encode(q);
+  const ansBytes = swarmLLM.generate(promptBytes, 60);
+  const ans = new TextDecoder().decode(ansBytes);
+
+  append(ans || '(thinking...)', 'bot');
+  input.value = '';
+};
+
+function append(txt, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.textContent = (who === 'usr' ? '> ' : '') + txt;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+/********************************************************************
+ * 4.  SORTING & BOOTSTRAP
+ ********************************************************************/
+document.querySelectorAll('th').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = +th.dataset.c;
+    const asc = th.dataset.o !== '1';
+    th.dataset.o = asc ? '1' : '0';
+    entries.sort((a, b) => {
+      let va = col === 0 ? a.name.toLowerCase() : col === 1 ? a.size : a.mtime;
+      let vb = col === 0 ? b.name.toLowerCase() : col === 1 ? b.size : b.mtime;
+      return va < vb ? (asc ? -1 : 1) : va > vb ? (asc ? 1 : -1) : 0;
+    });
+    if (!asc) entries.reverse();
+    render(entries);
+  });
+});
+
+/********************************************************************
+ * 5.  BOOTSTRAP : pick folder → list → learn from every text file
+ ********************************************************************/
+(async () => {
+  if (!window.showDirectoryPicker) {
+    document.body.innerHTML =
+      '<h2>File System Access API not available</h2>' +
+      '<p>Open this page in Chrome / Edge 86+ via <code>https://</code> or <code>http://localhost</code></p>';
+    return;
+  }
+
+  try {
+    const handle = await showDirectoryPicker({ mode: 'read' });
+    await readDir(handle);
+
+    let ingested = 0;
+    for (const e of entries) {
+      if (e.isDir) continue;
+      const ext = e.name.split('.').pop().toLowerCase();
+      if (['txt', 'md', 'js', 'html', 'json', 'py', 'cpp', 'c', 'h', 'cs', 'java', 'go', 'rs', 'log'].includes(ext)) {
+        const file = await e.handle.getFile();
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        swarmLLM.learn(bytes);
+        ingested++;
+      }
+    }
+
+    append(`🤖 I learned from ${ingested} text files byte-by-byte. Ask me anything about your files!`, 'bot');
+
+  } catch (e) {
+    if (e.name !== 'AbortError') console.error(e);
+  }
+})();
+</script>
+
+    <!-- BigDaddyG Auto-Connection Script -->
+    <script>
+    (function() {
+        console.log('🔗 BigDaddyG Auto-Connection loading...');
+        
+        // Auto-connection configuration
+        const config = {
+            mainServer: 'http://localhost:3000',
+            websocket: 'ws://localhost:8001',
+            fallback: 'http://localhost:3003',
+            timeout: 5000
+        };
+        
+        // Connection manager
+        class BigDaddyGConnection {
+            constructor() {
+                this.connected = false;
+                this.fallbackMode = false;
+                this.ws = null;
+                this.retryCount = 0;
+                this.maxRetries = 3;
+            }
+            
+            async connect() {
+                try {
+                    // Try main WebSocket first
+                    await this.connectWebSocket();
+                } catch (error) {
+                    console.log('⚠️ Main connection failed, trying fallback...');
+                    await this.connectFallback();
+                }
+            }
+            
+            async connectWebSocket() {
+                return new Promise((resolve, reject) => {
+                    this.ws = new WebSocket(config.websocket);
+                    
+                    this.ws.onopen = () => {
+                        console.log('✅ Connected to BigDaddyG WebSocket');
+                        this.connected = true;
+                        this.fallbackMode = false;
+                        resolve();
+                    };
+                    
+                    this.ws.onerror = (error) => {
+                        console.log('❌ WebSocket connection failed:', error);
+                        reject(error);
+                    };
+                    
+                    this.ws.onclose = () => {
+                        this.connected = false;
+                        if (this.retryCount < this.maxRetries) {
+                            this.retryCount++;
+                            console.log(`🔄 Retrying connection (${this.retryCount}/${this.maxRetries})...`);
+                            setTimeout(() => this.connect(), 2000);
+                        }
+                    };
+                    
+                    // Timeout
+                    setTimeout(() => {
+                        if (!this.connected) {
+                            this.ws.close();
+                            reject(new Error('Connection timeout'));
+                        }
+                    }, config.timeout);
+                });
+            }
+            
+            async connectFallback() {
+                try {
+                    const response = await fetch(config.fallback + '/api/fallback/status');
+                    const data = await response.json();
+                    console.log('✅ Connected to BigDaddyG Fallback mode');
+                    this.connected = true;
+                    this.fallbackMode = true;
+                } catch (error) {
+                    console.log('❌ Fallback connection also failed:', error);
+                    throw error;
+                }
+            }
+            
+            send(message) {
+                if (this.connected && !this.fallbackMode && this.ws) {
+                    this.ws.send(JSON.stringify(message));
+                } else if (this.fallbackMode) {
+                    // Handle fallback mode
+                    this.handleFallbackMessage(message);
+                }
+            }
+            
+            handleFallbackMessage(message) {
+                console.log('📤 Fallback mode - message:', message);
+                // Implement fallback message handling
+            }
+        }
+        
+        // Initialize connection
+        window.BigDaddyGConnection = new BigDaddyGConnection();
+        window.BigDaddyGConnection.connect();
+        
+        // Global functions for easy use
+        window.bigdaddyg = {
+            send: (msg) => window.BigDaddyGConnection.send(msg),
+            connected: () => window.BigDaddyGConnection.connected,
+            fallback: () => window.BigDaddyGConnection.fallbackMode
+        };
+        
+        console.log('🎉 BigDaddyG Auto-Connection ready!');
+    })();
+    </script>
+    <!-- End BigDaddyG Auto-Connection Script -->
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "multiAi.serverUrl": "https://api.moonshot.cn/v1",
+  "multiAi.preferredAi": "kimi",
+  "multiAi.timeout": 30000,
+  "multiAi.fallbackMode": true,
+  "multiAi.apiKeys": {
+    "kimi": "your_kimi_api_key_here"
+  }
+}

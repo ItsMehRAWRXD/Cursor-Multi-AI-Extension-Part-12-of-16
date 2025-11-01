@@ -1,0 +1,112 @@
+{
+  "name": "web-auth-chatgpt-copilot",
+  "displayName": "Web Auth ChatGPT Copilot",
+  "description": "ChatGPT Copilot that authenticates with ChatGPT website - no API key needed!",
+  "version": "2.0.0",
+  "publisher": "amazonq-ide",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other",
+    "Machine Learning",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onCommand:web-auth-chatgpt-copilot.askChatGPT",
+    "onCommand:web-auth-chatgpt-copilot.explainCode",
+    "onCommand:web-auth-chatgpt-copilot.optimizeCode",
+    "onCommand:web-auth-chatgpt-copilot.generateCode",
+    "onCommand:web-auth-chatgpt-copilot.authenticate"
+  ],
+  "main": "./out/webAuthExtension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "web-auth-chatgpt-copilot.askChatGPT",
+        "title": "Ask ChatGPT",
+        "category": "ChatGPT"
+      },
+      {
+        "command": "web-auth-chatgpt-copilot.explainCode",
+        "title": "Explain Code",
+        "category": "ChatGPT"
+      },
+      {
+        "command": "web-auth-chatgpt-copilot.optimizeCode",
+        "title": "Optimize Code",
+        "category": "ChatGPT"
+      },
+      {
+        "command": "web-auth-chatgpt-copilot.generateCode",
+        "title": "Generate Code",
+        "category": "ChatGPT"
+      },
+      {
+        "command": "web-auth-chatgpt-copilot.authenticate",
+        "title": "Login to ChatGPT",
+        "category": "ChatGPT"
+      },
+      {
+        "command": "web-auth-chatgpt-copilot.logout",
+        "title": "Logout from ChatGPT",
+        "category": "ChatGPT"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "web-auth-chatgpt-copilot.askChatGPT",
+        "key": "ctrl+shift+g",
+        "mac": "cmd+shift+g",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Web Auth ChatGPT Copilot",
+      "properties": {
+        "web-auth-chatgpt-copilot.useWebAuth": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use web authentication (recommended)"
+        },
+        "web-auth-chatgpt-copilot.model": {
+          "type": "string",
+          "default": "gpt-4",
+          "enum": [
+            "gpt-4",
+            "gpt-4-turbo",
+            "gpt-4o",
+            "gpt-3.5-turbo"
+          ],
+          "description": "ChatGPT model to use"
+        },
+        "web-auth-chatgpt-copilot.maxTokens": {
+          "type": "number",
+          "default": 2000,
+          "description": "Maximum tokens for responses"
+        },
+        "web-auth-chatgpt-copilot.temperature": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Response temperature (0-2)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "16.x",
+    "typescript": "^4.9.4"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "puppeteer": "^21.0.0"
+  }
+}

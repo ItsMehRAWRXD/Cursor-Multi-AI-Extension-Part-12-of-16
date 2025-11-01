@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+dist
+.git
+.env
+*.md
+.vscode
+.idea
+coverage
+.nyc_output
